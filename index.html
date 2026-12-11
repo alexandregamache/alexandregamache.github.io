@@ -57,6 +57,10 @@ main{position:relative;z-index:1;max-width:1050px;margin:auto;padding:0 14px 40p
 
 /* graphique */
 figure.chart{margin:0;background:#fff;border:4px solid var(--blue);border-radius:26px;padding:clamp(8px,2vw,18px);box-shadow:0 8px 0 var(--red),0 20px 36px #19216822}
+.zoombar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:2px 0 10px}
+.zoombar button{font:inherit;font-weight:900;font-size:.85rem;color:var(--blue);background:var(--ice);border:2px solid var(--blue);border-radius:99px;padding:6px 13px;box-shadow:0 3px 0 var(--blue);cursor:pointer}
+.zoombar button:active{transform:translateY(3px);box-shadow:0 0 0 var(--blue)}
+#zlabel{font-size:.78rem;font-weight:900;color:#4b5688;width:100%;text-align:center}
 svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:crosshair}
 .gridline{stroke:#dfe7f7;stroke-width:1.2}
 .axis{stroke:var(--blue);stroke-width:2}
@@ -98,6 +102,12 @@ footer{text-align:center;font-size:.75rem;margin-top:22px;color:#4b5688;font-wei
 <section class="stats" id="stats"></section>
 
 <figure class="chart">
+  <div class="zoombar">
+    <button data-z="out" aria-label="Dézoomer">➖</button><button data-z="in" aria-label="Zoomer">➕</button>
+    <button data-z="left" aria-label="Vers la gauche">◀</button><button data-z="right" aria-label="Vers la droite">▶</button>
+    <button data-z="cur">🎯 Saison en cours</button><button data-z="all">↺ Tout</button>
+    <span id="zlabel">Matchs 0–82</span>
+  </div>
   <svg id="chart" viewBox="0 0 960 560" role="img" aria-label="Points cumulés de Juraj Slafkovský par numéro de match, sur trois saisons"></svg>
   <div id="readout">👆 Touche ou glisse sur le graphique !</div>
   <div class="legend">
@@ -181,21 +191,35 @@ async function loadSeason(s){
   });
 }
 
-/* ---------- géométrie du graphique ---------- */
+/* ---------- géométrie du graphique (avec zoom) ---------- */
 const W=960,H=560,L=70,R=46,T=26,B=70,pw=W-L-R,ph=H-T-B;
-let ymax=10;
-const X=n=>L+n/82*pw, Y=n=>T+ph-n/ymax*ph;
+let va=0,vb=82,ylo=0,yhi=10;           // fenêtre visible : matchs va..vb
+const X=n=>L+(n-va)/(vb-va)*pw, Y=v=>T+ph-(v-ylo)/(yhi-ylo)*ph;
+function niceStep(range,maxTicks,list){for(const s of list)if(range/s<=maxTicks)return s;return list[list.length-1]}
 
 function draw(){
   const svg=document.getElementById("chart");svg.innerHTML="";
-  const all=[].concat(...Object.values(data));
-  const max=Math.max(10,...all);
-  const step=max<=50?5:10;ymax=Math.ceil(max/step)*step;
-  for(let v=0;v<=ymax;v+=step){
+  // plage verticale ajustée à ce qui est visible
+  let lo=Infinity,hi=-Infinity;
+  SEASONS.forEach(s=>{
+    const d=data[s.id];if(!d||!d.length)return;
+    const pts=[0].concat(d),i0=Math.max(0,Math.floor(va)),i1=Math.min(pts.length-1,Math.ceil(vb));
+    for(let i=i0;i<=i1;i++){lo=Math.min(lo,pts[i]);hi=Math.max(hi,pts[i])}
+  });
+  if(!isFinite(lo)){lo=0;hi=10}
+  hi=Math.max(hi,lo+5);
+  const ystep=niceStep(hi-lo,8,[1,2,5,10,20]);
+  ylo=Math.floor(lo/ystep)*ystep;yhi=Math.ceil(hi/ystep)*ystep;if(yhi<=ylo)yhi=ylo+ystep;
+
+  const defs=node("defs",{},svg),cp=node("clipPath",{id:"plot"},defs);
+  node("rect",{x:L,y:T-4,width:pw,height:ph+8},cp);
+
+  for(let v=ylo;v<=yhi;v+=ystep){
     const yy=Y(v);node("line",{x1:L,y1:yy,x2:W-R,y2:yy,class:"gridline"},svg);
     const t=node("text",{x:L-12,y:yy+5,"text-anchor":"end",class:"tick"},svg);t.textContent=v;
   }
-  for(let v=0;v<=80;v+=10){
+  const xstep=niceStep(vb-va,9,[1,2,5,10]);
+  for(let v=Math.ceil(va/xstep)*xstep;v<=vb+1e-9;v+=xstep){
     const xx=X(v);node("line",{x1:xx,y1:T,x2:xx,y2:T+ph,class:"gridline"},svg);
     const t=node("text",{x:xx,y:T+ph+26,"text-anchor":"middle",class:"tick"},svg);t.textContent=v;
   }
@@ -203,17 +227,22 @@ function draw(){
   node("line",{x1:L,y1:T,x2:L,y2:T+ph,class:"axis"},svg);
   const xl=node("text",{x:L+pw/2,y:H-14,"text-anchor":"middle",class:"axislabel"},svg);xl.textContent="Numéro du match";
   const yl=node("text",{x:18,y:T+ph/2,"text-anchor":"middle",class:"axislabel",transform:`rotate(-90 18 ${T+ph/2})`},svg);yl.textContent="Points";
+
+  const g=node("g",{"clip-path":"url(#plot)"},svg);
   SEASONS.forEach(s=>{
     const d=data[s.id];if(!d||!d.length)return;
     const pts=[0].concat(d);
     const path=pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p).toFixed(1)).join(" ");
-    node("path",{d:path,class:"curve"+(animOK?" anim":""),stroke:s.color,"stroke-width":s.width,pathLength:1},svg);
-    if(s.current){
-      const n=pts.length-1,cx=X(n),cy=Y(pts[n]);
-      node("circle",{cx:cx,cy:cy,r:9,fill:s.color,stroke:"#fff","stroke-width":3},svg);
-      const t=node("text",{x:cx+14,y:cy+8,class:"endlabel"},svg);t.textContent=pts[n];
-    }
+    node("path",{d:path,class:"curve"+(animOK?" anim":""),stroke:s.color,"stroke-width":s.width,pathLength:1},g);
   });
+  const cd=data[CUR.id];
+  if(cd&&cd.length){
+    const n=cd.length,pt=cd[n-1];
+    if(n>=va&&n<=vb){
+      node("circle",{cx:X(n),cy:Y(pt),r:9,fill:CUR.color,stroke:"#fff","stroke-width":3},svg);
+      const t=node("text",{x:X(n)+14,y:Y(pt)+8,class:"endlabel"},svg);t.textContent=pt;
+    }
+  }
   drawCursor();
 }
 
@@ -221,13 +250,14 @@ function draw(){
 function drawCursor(){
   const svg=document.getElementById("chart"),ro=document.getElementById("readout");
   if(curN===null)return;
-  node("line",{x1:X(curN),y1:T,x2:X(curN),y2:T+ph,stroke:"#AF1E2D","stroke-width":2,"stroke-dasharray":"6 6"},svg);
+  const inView=curN>=va&&curN<=vb;
+  if(inView)node("line",{x1:X(curN),y1:T,x2:X(curN),y2:T+ph,stroke:"#AF1E2D","stroke-width":2,"stroke-dasharray":"6 6"},svg);
   const parts=[`🏒 Match <b>${curN}</b>`];
   SEASONS.slice().reverse().forEach(s=>{
     const d=data[s.id];if(!d||!d.length)return;
     const v=curN===0?0:d[curN-1];
     if(v===undefined)return;
-    node("circle",{cx:X(curN),cy:Y(v),r:7,fill:s.color,stroke:"#fff","stroke-width":3},svg);
+    if(inView)node("circle",{cx:X(curN),cy:Y(v),r:7,fill:s.color,stroke:"#fff","stroke-width":3},svg);
     parts.push(`${s.label.replace("–","-")} : <b>${v}</b>`);
   });
   ro.innerHTML=parts.join(" · ");
@@ -237,12 +267,36 @@ function drawCursor(){
   function move(e){
     const r=svg.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width*W;
-    curN=Math.max(0,Math.min(82,Math.round((px-L)/pw*82)));
+    curN=Math.max(0,Math.min(82,Math.round(va+(px-L)/pw*(vb-va))));
     draw();
   }
   svg.addEventListener("pointerdown",move);
   svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)move(e)});
 })();
+
+/* ---------- zoom ---------- */
+function setView(a,b){
+  const w=Math.max(6,Math.min(82,b-a));
+  a=Math.max(0,Math.min(82-w,a));
+  va=a;vb=a+w;
+  document.getElementById("zlabel").textContent=`Matchs ${Math.round(va)}–${Math.round(vb)}`+(w<82?" (zoom)":"");
+  draw();
+}
+function zoom(f){
+  const w=vb-va,c=(curN!==null&&curN>=va&&curN<=vb)?curN:(va+vb)/2;
+  const nw=Math.max(6,Math.min(82,w*f));
+  setView(c-nw/2,c-nw/2+nw);
+}
+document.querySelector(".zoombar").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const z=b.dataset.z,w=vb-va;
+  if(z==="in")zoom(.5);
+  else if(z==="out")zoom(2);
+  else if(z==="left")setView(va-w*.3,vb-w*.3);
+  else if(z==="right")setView(va+w*.3,vb+w*.3);
+  else if(z==="all")setView(0,82);
+  else if(z==="cur"){const n=(data[CUR.id]||[]).length;setView(0,Math.max(10,n+4))}
+});
 
 /* ---------- cartes de stats ---------- */
 function renderStats(){
