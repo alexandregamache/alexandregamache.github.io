@@ -112,16 +112,22 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bor
 .tailles button[aria-pressed=true] .rond{background:var(--fromage);border-color:#D98A2B}
 .tailles button[aria-pressed=true]{background:#fff}
 
-.occ{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.occ button{text-align:left;border:2.5px solid var(--nuit);background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-weight:700;line-height:1.15;display:grid;gap:3px;align-content:start;min-height:92px}
-.occ .e{font-size:25px;line-height:1.1}
-.occ small{font-weight:500;font-size:14.5px}
-.occ button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.emo{width:46px;font-size:34px;line-height:1;text-align:center;flex:none}
+.bilan{margin-top:16px;font-weight:700;text-wrap:balance}
 
 /* ---------- Commande ---------- */
-.mode{display:grid;grid-template-columns:1fr 1fr;border:2.5px solid var(--nuit);border-radius:14px;overflow:hidden;margin-bottom:22px}
-.mode button{border:0;background:transparent;min-height:50px;font-weight:700}
-.mode button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.restos{border:2.5px solid var(--nuit);border-radius:14px;overflow:hidden;background:#fff}
+.restos button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 14px;border:0;border-top:2px solid #D5DCF3;background:#fff;text-align:left;line-height:1.2}
+.restos button:first-child{border-top:0}
+.restos b{display:block;font-size:18px;font-weight:800}
+.restos small{font-size:15px}
+.restos span{flex:1;min-width:0}
+.restos strong{font-weight:800;font-size:19px;white-space:nowrap;text-align:right}
+.restos strong small{display:block;font-weight:600}
+.restos button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.restos :focus-visible{outline-offset:-5px}
+#source{margin:12px 0 22px}
+#source a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
 .tour{display:flex;flex-direction:column-reverse;align-items:center;min-height:16px}
 .tour i{display:block;width:150px;height:14px;background:#fff;border:2.5px solid var(--nuit);border-radius:3px;margin-top:-2.5px;position:relative}
 .tour i::after{content:"";position:absolute;left:12px;right:12px;top:3px;height:3px;background:var(--c,var(--tomate))}
@@ -142,9 +148,6 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bor
 .regl .champ{height:48px;min-width:0;font-weight:700}
 label.coche{display:flex;align-items:center;gap:12px;font-weight:700;flex:1 1 100%;min-height:44px}
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--basilic);flex:none;margin:0}
-.ing label{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:2px dashed #B9C4E6;cursor:pointer}
-.ing label span{flex:1}
-.ing input:checked~*{text-decoration:line-through;opacity:.6}
 .avis{margin-top:16px;font-size:16.5px}
 .copier{width:100%;min-height:56px;margin-top:20px;border:0;border-radius:16px;background:var(--nuit);color:#fff;font-size:19px;font-weight:800}
 .zero{margin-top:12px;width:100%;min-height:46px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}
@@ -164,7 +167,6 @@ footer{height:64px;background:var(--fromage)}
   h1,h1.long{font-size:clamp(52px,9.5vh,92px)}
   .band{padding:44px 44px 60px}
   .band:first-child::before{display:none}
-  .occ{grid-template-columns:repeat(3,1fr)}
   .barre{display:none}footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){
@@ -226,17 +228,16 @@ footer{height:64px;background:var(--fromage)}
   </div></section>
 
   <section class="band ciel"><div class="in">
-    <h2>C'est quoi l'occasion?</h2>
-    <div class="occ" id="occ"></div>
-    <h3>À côté de la pizza</h3>
-    <div class="puces" id="cotes"></div>
-    <h3>Des restes pour demain?</h3>
-    <div class="puces" id="restes"></div>
+    <h2>Et à côté de la pizza?</h2>
+    <div id="cotes"></div>
+    <p class="bilan" id="bilan" aria-live="polite"></p>
   </div></section>
 
   <section class="band jaune" id="commande"><div class="in">
     <h2>La commande</h2>
-    <div class="mode" id="mode"></div>
+    <h3 style="margin-top:0">Choisis un resto</h3>
+    <div class="restos" id="restos"></div>
+    <p class="note" id="source"></p>
     <div class="regl" id="regl"></div>
     <div class="tour" id="tour" aria-hidden="true"></div>
     <div class="facture" id="facture"></div>
@@ -260,22 +261,22 @@ const argent=n=>n.toLocaleString("fr-CA",{style:"currency",currency:"CAD"});
 
 /* ================= Données ================= */
 const GARN={
- pepperoni:{n:"Pepperoni",v:0,g:55,s:'<circle r="11" fill="#D0382A" stroke="#98180F" stroke-width="2"/><circle cx="-4" cy="-3" r="1.7" fill="#F08A6C"/><circle cx="4" cy="-4" r="1.3" fill="#F08A6C"/><circle cx="2" cy="4" r="1.8" fill="#F08A6C"/><circle cx="-4" cy="5" r="1.2" fill="#98180F"/>'},
- champignon:{n:"Champignons",v:1,g:60,s:'<path d="M-11 1C-12-7-6-11 0-11S12-7 11 1C10 4 5 3 4 2V9C4 12-4 12-4 9V2C-5 3-10 4-11 1Z" fill="#F6EADB" stroke="#94714E" stroke-width="2" stroke-linejoin="round"/><path d="M-6-2Q0-6 6-2" fill="none" stroke="#C5A27C" stroke-width="2" stroke-linecap="round"/>'},
- poivron:{n:"Poivrons",v:1,g:50,s:'<path d="M-8 7C-13 0-10-9-3-9C0-9 0-6 3-8C10-11 13 0 7 7" fill="none" stroke="#135F33" stroke-width="7" stroke-linecap="round"/><path d="M-8 7C-13 0-10-9-3-9C0-9 0-6 3-8C10-11 13 0 7 7" fill="none" stroke="#35A853" stroke-width="4" stroke-linecap="round"/>'},
- bacon:{n:"Bacon",v:0,g:45,s:'<path d="M-12 3Q-8-6-4 1T4 0T12-4" fill="none" stroke="#97231A" stroke-width="10" stroke-linecap="round"/><path d="M-12 3Q-8-6-4 1T4 0T12-4" fill="none" stroke="#FFD9C4" stroke-width="3" stroke-linecap="round"/>'},
- fume:{n:"Viande fumée",v:0,g:60,s:'<path d="M-11-5Q-3-11 6-9Q13-6 11 2Q8 10-2 9Q-12 9-11-5Z" fill="#C9565A" stroke="#4F1F1D" stroke-width="2.6"/><path d="M-6-2Q0-5 6-3M-6 3Q0 1 7 3" stroke="#F1A6A1" stroke-width="2" fill="none" stroke-linecap="round"/>'},
- saucisse:{n:"Saucisse",v:0,g:55,s:'<path d="M-9-4C-6-11 3-10 7-7C13-2 10 7 4 9C-3 11-12 6-9-4Z" fill="#8E4B2B" stroke="#5B2A14" stroke-width="2"/><circle cx="-3" cy="-3" r="1.6" fill="#C98658"/><circle cx="4" cy="1" r="1.6" fill="#C98658"/><circle cx="-2" cy="5" r="1.3" fill="#5B2A14"/>'},
- jambon:{n:"Jambon",v:0,g:55,s:'<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F7A3AC" stroke="#C45467" stroke-width="2"/><path d="M-4-3L4 3M-5 4L-2 6" stroke="#FFD5DA" stroke-width="2" stroke-linecap="round"/>'},
- poulet:{n:"Poulet",v:0,g:60,s:'<path d="M-11 0C-10-9 0-10 6-8C13-5 11 5 6 7C0 11-11 9-11 0Z" fill="#FBE3B8" stroke="#A8702F" stroke-width="2"/><path d="M-5-6L-2 7M1-7L4 6" stroke="#A8702F" stroke-width="2.2" stroke-linecap="round"/>'},
- oignon:{n:"Oignon rouge",v:1,g:35,s:'<path d="M-10 6A11 11 0 0 1 10 6" fill="none" stroke="#7D2468" stroke-width="5" stroke-linecap="round"/><path d="M-10 6A11 11 0 0 1 10 6" fill="none" stroke="#F3C7E6" stroke-width="2" stroke-linecap="round"/><path d="M-4 6A5 5 0 0 1 4 6" fill="none" stroke="#7D2468" stroke-width="3" stroke-linecap="round"/>'},
- olive:{n:"Olives",v:1,g:35,s:'<circle r="7" fill="none" stroke="#25232E" stroke-width="6"/><path d="M-6-5A8 8 0 0 1 0-8" stroke="#77748A" stroke-width="2" fill="none" stroke-linecap="round"/>'},
- tomate:{n:"Tomates",v:1,g:60,s:'<circle r="11" fill="#F04A36" stroke="#B3190D" stroke-width="2"/><g fill="#FFC2A8"><ellipse cx="0" cy="-5.5" rx="3.4" ry="2.4"/><ellipse cx="5" cy="3" rx="2.4" ry="3.2"/><ellipse cx="-5" cy="3" rx="2.4" ry="3.2"/></g>'},
- basilic:{n:"Basilic",v:1,g:6,s:'<path d="M-11 6C-10-7 2-12 11-8C12 3 2 11-11 6Z" fill="#2FA35C" stroke="#0E5A31" stroke-width="2" stroke-linejoin="round"/><path d="M-10 6Q0 1 7-5" stroke="#0E5A31" stroke-width="1.6" fill="none"/>'},
- ananas:{n:"Ananas",v:1,g:60,s:'<path d="M-10 7L-5-7Q0-10 5-7L10 7Q0 11-10 7Z" fill="#FFE45C" stroke="#C58A00" stroke-width="2" stroke-linejoin="round"/><path d="M-3-5L-5 6M3-5L5 6M0-5V7" stroke="#E0A800" stroke-width="1.6"/>'},
- jalapeno:{n:"Jalapeños",v:1,g:25,s:'<circle r="9" fill="#D9F2A5" stroke="#3E8E1F" stroke-width="4"/><path d="M0-6V6M-5 3L5-3M-5-3L5 3" stroke="#8DBB4B" stroke-width="1.6"/><g fill="#FFFBE0"><circle cx="3.5" r="1.4" cy="-5"/><circle cx="-4" cy="0" r="1.4"/><circle cx="3" cy="4" r="1.4"/></g>'},
- grains:{n:"Fromage en grains",v:1,g:60,s:'<path d="M-9 4C-13-3-5-7-3-6C-1-11 7-9 7-5C13-5 12 4 8 5C6 10-1 9-2 7C-5 9-8 8-9 4Z" fill="#FFFDF2" stroke="#C9A750" stroke-width="2"/><path d="M-3-1Q0-3 3-1" stroke="#E3CB86" stroke-width="2" fill="none" stroke-linecap="round"/>'},
- anchois:{n:"Anchois",v:0,g:20,s:'<path d="M-6 0C-2-6 7-6 12 0C7 6-2 6-6 0L-12-5V5Z" fill="#B7C7DB" stroke="#3D5270" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="-1" r="1.4" fill="#1C2A44"/><path d="M-3 0H4" stroke="#6D86A6" stroke-width="1.6"/>'}
+ pepperoni:{n:"Pepperoni",v:0,s:'<circle r="11" fill="#D0382A" stroke="#98180F" stroke-width="2"/><circle cx="-4" cy="-3" r="1.7" fill="#F08A6C"/><circle cx="4" cy="-4" r="1.3" fill="#F08A6C"/><circle cx="2" cy="4" r="1.8" fill="#F08A6C"/><circle cx="-4" cy="5" r="1.2" fill="#98180F"/>'},
+ champignon:{n:"Champignons",v:1,s:'<path d="M-11 1C-12-7-6-11 0-11S12-7 11 1C10 4 5 3 4 2V9C4 12-4 12-4 9V2C-5 3-10 4-11 1Z" fill="#F6EADB" stroke="#94714E" stroke-width="2" stroke-linejoin="round"/><path d="M-6-2Q0-6 6-2" fill="none" stroke="#C5A27C" stroke-width="2" stroke-linecap="round"/>'},
+ poivron:{n:"Poivrons",v:1,s:'<path d="M-8 7C-13 0-10-9-3-9C0-9 0-6 3-8C10-11 13 0 7 7" fill="none" stroke="#135F33" stroke-width="7" stroke-linecap="round"/><path d="M-8 7C-13 0-10-9-3-9C0-9 0-6 3-8C10-11 13 0 7 7" fill="none" stroke="#35A853" stroke-width="4" stroke-linecap="round"/>'},
+ bacon:{n:"Bacon",v:0,s:'<path d="M-12 3Q-8-6-4 1T4 0T12-4" fill="none" stroke="#97231A" stroke-width="10" stroke-linecap="round"/><path d="M-12 3Q-8-6-4 1T4 0T12-4" fill="none" stroke="#FFD9C4" stroke-width="3" stroke-linecap="round"/>'},
+ fume:{n:"Viande fumée",v:0,s:'<path d="M-11-5Q-3-11 6-9Q13-6 11 2Q8 10-2 9Q-12 9-11-5Z" fill="#C9565A" stroke="#4F1F1D" stroke-width="2.6"/><path d="M-6-2Q0-5 6-3M-6 3Q0 1 7 3" stroke="#F1A6A1" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ saucisse:{n:"Saucisse",v:0,s:'<path d="M-9-4C-6-11 3-10 7-7C13-2 10 7 4 9C-3 11-12 6-9-4Z" fill="#8E4B2B" stroke="#5B2A14" stroke-width="2"/><circle cx="-3" cy="-3" r="1.6" fill="#C98658"/><circle cx="4" cy="1" r="1.6" fill="#C98658"/><circle cx="-2" cy="5" r="1.3" fill="#5B2A14"/>'},
+ jambon:{n:"Jambon",v:0,s:'<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F7A3AC" stroke="#C45467" stroke-width="2"/><path d="M-4-3L4 3M-5 4L-2 6" stroke="#FFD5DA" stroke-width="2" stroke-linecap="round"/>'},
+ poulet:{n:"Poulet",v:0,s:'<path d="M-11 0C-10-9 0-10 6-8C13-5 11 5 6 7C0 11-11 9-11 0Z" fill="#FBE3B8" stroke="#A8702F" stroke-width="2"/><path d="M-5-6L-2 7M1-7L4 6" stroke="#A8702F" stroke-width="2.2" stroke-linecap="round"/>'},
+ oignon:{n:"Oignon rouge",v:1,s:'<path d="M-10 6A11 11 0 0 1 10 6" fill="none" stroke="#7D2468" stroke-width="5" stroke-linecap="round"/><path d="M-10 6A11 11 0 0 1 10 6" fill="none" stroke="#F3C7E6" stroke-width="2" stroke-linecap="round"/><path d="M-4 6A5 5 0 0 1 4 6" fill="none" stroke="#7D2468" stroke-width="3" stroke-linecap="round"/>'},
+ olive:{n:"Olives",v:1,s:'<circle r="7" fill="none" stroke="#25232E" stroke-width="6"/><path d="M-6-5A8 8 0 0 1 0-8" stroke="#77748A" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ tomate:{n:"Tomates",v:1,s:'<circle r="11" fill="#F04A36" stroke="#B3190D" stroke-width="2"/><g fill="#FFC2A8"><ellipse cx="0" cy="-5.5" rx="3.4" ry="2.4"/><ellipse cx="5" cy="3" rx="2.4" ry="3.2"/><ellipse cx="-5" cy="3" rx="2.4" ry="3.2"/></g>'},
+ basilic:{n:"Basilic",v:1,s:'<path d="M-11 6C-10-7 2-12 11-8C12 3 2 11-11 6Z" fill="#2FA35C" stroke="#0E5A31" stroke-width="2" stroke-linejoin="round"/><path d="M-10 6Q0 1 7-5" stroke="#0E5A31" stroke-width="1.6" fill="none"/>'},
+ ananas:{n:"Ananas",v:1,s:'<path d="M-10 7L-5-7Q0-10 5-7L10 7Q0 11-10 7Z" fill="#FFE45C" stroke="#C58A00" stroke-width="2" stroke-linejoin="round"/><path d="M-3-5L-5 6M3-5L5 6M0-5V7" stroke="#E0A800" stroke-width="1.6"/>'},
+ jalapeno:{n:"Jalapeños",v:1,s:'<circle r="9" fill="#D9F2A5" stroke="#3E8E1F" stroke-width="4"/><path d="M0-6V6M-5 3L5-3M-5-3L5 3" stroke="#8DBB4B" stroke-width="1.6"/><g fill="#FFFBE0"><circle cx="3.5" r="1.4" cy="-5"/><circle cx="-4" cy="0" r="1.4"/><circle cx="3" cy="4" r="1.4"/></g>'},
+ grains:{n:"Fromage en grains",v:1,s:'<path d="M-9 4C-13-3-5-7-3-6C-1-11 7-9 7-5C13-5 12 4 8 5C6 10-1 9-2 7C-5 9-8 8-9 4Z" fill="#FFFDF2" stroke="#C9A750" stroke-width="2"/><path d="M-3-1Q0-3 3-1" stroke="#E3CB86" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ anchois:{n:"Anchois",v:0,s:'<path d="M-6 0C-2-6 7-6 12 0C7 6-2 6-6 0L-12-5V5Z" fill="#B7C7DB" stroke="#3D5270" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="-1" r="1.4" fill="#1C2A44"/><path d="M-3 0H4" stroke="#6D86A6" stroke-width="1.6"/>'}
 };
 const RECETTES={
  "Toute garnie":["pepperoni","champignon","poivron"],
@@ -286,47 +287,62 @@ const RECETTES={
  "Carnivore":["pepperoni","bacon","saucisse","jambon"],
  "Juste du fromage":[]
 };
-const TAILLES={10:6,12:8,14:8,16:10,18:12};
+const TAILLES={9:6,12:8,14:8,16:10,18:12};
 const CROUTES={
- mince:{n:"Mince",f:1.12,w:7,p:1.7,t:"Moins bourrative : on en mange environ 12 % de plus."},
- classique:{n:"Classique",f:1,w:12,p:2.35,t:"La référence : aucun ajustement au calcul."},
- epaisse:{n:"Épaisse",f:.85,w:18,p:3.2,t:"Plus de pâte : on en mange environ 15 % de moins."},
- farcie:{n:"Farcie au fromage",f:.8,w:18,p:2.9,t:"Très bourrative : on en mange environ 20 % de moins."}
+ mince:{n:"Mince",f:1.12,w:7,t:"Moins bourrative : on en mange environ 12 % de plus."},
+ classique:{n:"Classique",f:1,w:12,t:"La référence : aucun ajustement au calcul."},
+ epaisse:{n:"Épaisse",f:.85,w:18,t:"Plus de pâte : on en mange environ 15 % de moins."},
+ farcie:{n:"Farcie au fromage",f:.8,w:18,t:"Très bourrative : on en mange environ 20 % de moins."}
 };
 const APP=[["Petit bec",.7],["Raisonnable",.85],["Normal",1],["Affamé",1.2],["Ogre",1.45]];
-const OCC={
- souper:{e:"🍽️",n:"Souper relax",f:1},
- hockey:{e:"🏒",n:"Soirée de hockey",f:1.1},
- an:{e:"🎆",n:"Veille du jour de l'An",f:.85},
- demenage:{e:"📦",n:"Déménagement",f:1.3},
- enfants:{e:"🎈",n:"Fête d'enfants",f:.9},
- bureau:{e:"💼",n:"Dîner au bureau",f:.85}
+/* p = pointes de pizza remplacées par une portion */
+const COTES={
+ frites:{e:"🍟",n:"Frites",u:"portion régulière",p:1},
+ poutine:{e:"🥔",n:"Poutine",u:"format moyen",p:2},
+ ailes:{e:"🍗",n:"Ailes de poulet",u:"boîte de 10",p:2.5},
+ ail:{e:"🥖",n:"Pain à l'ail",u:"4 morceaux",p:1},
+ salade:{e:"🥗",n:"Salade",u:"bol à partager",p:1},
+ dessert:{e:"🍰",n:"Dessert",u:"portion",p:.5}
 };
-const COTES={frites:["🍟 Frites",.9],poutine:["🥔 Poutine",.75],ailes:["🍗 Ailes",.85],ail:["🥖 Pain à l'ail",.9],salade:["🥗 Salade",.95],dessert:["🍰 Dessert",.95]};
-const RESTES=[["Juste assez",1],["Un petit lunch",1.15],["Pizza froide au déjeuner",1.35]];
+/* Prix d'une toute garnie ou à 2-3 ingrédients, avant taxes, relevés le 31 décembre 2026.
+   u = une pizza, d = deux pizzas, par format en pouces */
+const RESTOS={
+ salvatore:{n:"Salvatoré",u:{9:17.99,12:25.99,14:29.99},s:"Prix sur les applis de livraison à Québec. En 12 et 14 po : pizza à 2 ingrédients au choix.",l:"https://www.ubereats.com/ca/store/pizza-salvatore-charlesbourg/oCTaL0PVVZKMDbHtDVOOHQ"},
+ welat:{n:"Welat",u:{9:15.99,12:19.99,14:21.99,16:26.99},d:{9:22.99,12:31.99,14:38.99,16:45.99},s:"Prix du menu de Welat à Québec : une pizza à 3 ingrédients, ou deux toutes garnies.",l:"https://www.pizzawelat.ca/menu.php"},
+ normandin:{n:"Normandin",u:{12:28.40},s:"Prix de livraison à Sainte-Foy pour une garnie moyenne, que je présume être une 12 po.",l:"https://www.doordash.com/en-CA/store/1665737/"},
+ cuire:{n:"Normandin, prête à cuire",u:{12:15.49},nt:true,s:"Pizza garnie du comptoir, à cuire à la maison. Calculée sans taxes ni pourboire.",l:"https://restaurantnormandin.com/a-emporter/pizzas/"},
+ royale:{n:"Pizza Royale",u:{9:21.69,12:31.19,14:39.99,16:44.89},s:"Prix de livraison de la garnie, rue Cambronne à Québec.",l:"https://order.online/store/656751/"},
+ mikes:{n:"Mikes",u:{9:18.99,12:28.99},s:"Prix de livraison de la toute garnie, Laurier Québec.",l:"https://www.ubereats.com/ca/store/always-mikes-laurier-quebec/RIwESyXDV5O6cErJ49XRxg"}
+};
 const KIND={
  adulte:{n:"Adultes",u:3,h:"3 pointes chacun",noms:["Mononc' Réal","Matante Ginette","Ti-Guy","Le beau-frère","La voisine","Cousine Manon","Gilles","Sylvie","Le coloc","Johanne","Grand-papa","Le chum à Julie"]},
  ado:{n:"Ados",u:4,h:"4 pointes, minimum",noms:["Le grand Mathis","Océane","Zack","Léa-Rose","Théo","Jade"]},
  enfant:{n:"Enfants",u:1.5,h:"1 pointe et demie",noms:["Ti-Loup","Rosalie","Milo","Puce","Charlie","Bébé Lou"]}
 };
 const COUL=["#FF8A5C","#FFD45E","#5FD39A","#FFA6D6","#CDB0FF","#FFF1D6","#FF7272","#A8E05F"];
-const PRIX={10:14,12:18,14:22,16:26,18:30};
+const PRIX={9:14,12:18,14:22,16:26,18:30};
 
 /* ================= État ================= */
-const defaut=()=>({q:{adulte:4,ado:1,enfant:2},vege:0,sg:0,app:2,noms:"",g:["pepperoni","champignon","poivron"],t:14,c:"classique",o:"souper",k:[],r:0,mode:"commande",prix:{...PRIX},tip:15,taxes:true,h:"18:00",son:true});
+const defaut=()=>({q:{adulte:4,ado:1,enfant:2},vege:0,sg:0,app:2,noms:"",g:["pepperoni","champignon","poivron"],t:14,c:"classique",k:{frites:0,poutine:0,ailes:0,ail:0,salade:0,dessert:0},resto:"salvatore",prixCotes:0,prix:{...PRIX},tip:15,taxes:true,h:"18:00",son:true});
 let S=defaut();
-try{const x=JSON.parse(localStorage.getItem("pizzas")||"null");if(x&&x.q&&x.prix)S={...S,...x}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem("pizzas")||"null");if(x&&x.q&&x.prix){
+  const d=S;S={...d,...x,prix:{...d.prix,...x.prix},k:Array.isArray(x.k)?d.k:{...d.k,...x.k}};
+  if(!TAILLES[S.t])S.t=14;if(!RESTOS[S.resto]&&S.resto!=="perso")S.resto=d.resto;delete S.o;delete S.r;delete S.mode;
+}}catch(e){}
 const garder=()=>{try{localStorage.setItem("pizzas",JSON.stringify(S))}catch(e){}};
 const total=()=>S.q.adulte+S.q.ado+S.q.enfant;
 
 /* ================= Calcul =================
    Unité : la pointe d'une 14 po coupée en 8. On compare ensuite les surfaces. */
-function calcul(t){
+const cotesTotal=()=>Object.keys(COTES).reduce((a,k)=>a+S.k[k]*COTES[k].p,0);
+function calcul(t,sansCotes){
   const n=total(),surf=Math.PI*t*t/4,ref=Math.PI*49/8,parts=TAILLES[t];
   let pointes=0;for(const k in KIND)pointes+=S.q[k]*KIND[k].u;
-  pointes*=APP[S.app][1]*OCC[S.o].f*CROUTES[S.c].f;
-  for(const k of S.k)pointes*=COTES[k][1];
-  const base=pointes*ref/surf,u=base*RESTES[S.r][1];
+  pointes*=APP[S.app][1];
+  // les à-côtés remplacent des pointes, jusqu'à la moitié de la pizza
+  const offre=sansCotes?0:cotesTotal(),ote=Math.min(offre,pointes/2);
+  pointes=(pointes-ote)*CROUTES[S.c].f;
+  const base=pointes*ref/surf,u=base;
   const haut=x=>Math.max(0,Math.ceil(x-.05));
   let vege=0,sg=0,reg=0,moitie=0;
   if(n){
@@ -338,7 +354,7 @@ function calcul(t){
     if(gens&&!reg&&viandes().length){ if(vege-u*S.vege/n>=.5){moitie=1;vege--}else reg=1 }
   }
   const nb=reg+vege+sg+moitie;
-  return{n,nb,reg,vege,sg,moitie,parts,surf,pointes:nb*parts,restes:Math.max(0,Math.floor(nb*parts-base*parts+.01))};
+  return{n,ote,plafond:offre>ote,nb,reg,vege,sg,moitie,parts,surf,pointes:nb*parts,restes:Math.max(0,Math.floor(nb*parts-base*parts+.01))};
 }
 const viandes=()=>S.g.filter(x=>!GARN[x].v);
 const legumes=()=>S.g.filter(x=>GARN[x].v);
@@ -423,9 +439,8 @@ function parler(p){
   if(S.g.includes("ananas"))a.push("De l'ananas? Ici, chez nous?","L'ananas, moi je suis pour.");
   if(S.g.includes("anchois"))a.push("Qui a demandé des anchois?");
   if(S.g.includes("jalapeno"))a.push("Il va me falloir du lait.");
-  if(S.o==="demenage")a.push("J'ai monté le divan, je mérite la dernière pointe.");
-  if(S.o==="hockey")a.push("On mange pendant l'entracte?");
-  if(S.o==="an")a.push("Ma résolution commence demain.");
+  if(S.k.poutine)a.push("La poutine d'abord, la pizza ensuite.");
+  if(S.k.ailes)a.push("Qui a pris la dernière aile?");
   dire(`${p.nom} : « ${pick(a)} »`);pop();bouge(p,"miam",450);
 }
 function bouge(p,c,ms){if(!p.el)return;p.el.classList.remove(c);void p.el.getBoundingClientRect();p.el.classList.add(c);const el=p.el;if(ms)setTimeout(()=>el.classList.remove(c),ms)}
@@ -518,8 +533,8 @@ async function tirage(quoi){
   tourner(cible,3600);await wait(3750);if(moi!==jeton)return;
   const v=document.querySelector("#pizza .vole");v.style.transition="transform .4s cubic-bezier(.3,1.6,.5,1)";v.style.transform=`translate(${pt(mi,16).split(" ").map(z=>z+"px").join(",")})`;
   if(p.el){p.el.parentNode.append(p.el);p.el.classList.add("star")}
-  fanfare();pluie();
-  dire(quoi==="paie"?`C'est ${p.nom} qui paie : ${argent(cout(calcul(S.t)).tot)}!`:`La dernière pointe va à ${p.nom}!`,1);
+  fanfare();pluie();const k=cout(calcul(S.t));
+  dire(quoi==="paie"?`C'est ${p.nom} qui paie${k?" : "+argent(k.tot):""}!`:`La dernière pointe va à ${p.nom}!`,1);
   await wait(2600);if(moi!==jeton)return;
   p.el&&p.el.classList.remove("star");dessinePizza();entree();verrou(false);
 }
@@ -534,14 +549,23 @@ function pluie(){
 $("servir").onclick=servir;$("derniere").onclick=()=>tirage("pointe");$("paie").onclick=()=>tirage("paie");
 
 /* ================= Commande ================= */
-function cout(c){
-  const st=c.nb*(+S.prix[S.t]||0),tx=S.taxes?st*.14975:0,tip=st*(+S.tip||0)/100;
-  return{st,tx,tip,tot:st+tx+tip};
+function prixPizzas(id,nb,t){
+  if(id==="perso")return nb*(+S.prix[t]||0);
+  const r=RESTOS[id],u=r.u[t],d=r.d&&r.d[t];
+  if(!u)return null;
+  return d?Math.floor(nb/2)*d+(nb%2)*u:nb*u;
 }
+function cout(c){
+  const pz=prixPizzas(S.resto,c.nb,S.t);if(pz===null)return null;
+  const nt=S.resto!=="perso"&&RESTOS[S.resto].nt,co=cotesTotal()?+S.prixCotes||0:0,st=pz+co,b=nt?co:st;
+  const tx=S.taxes?b*.14975:0,tip=b*(+S.tip||0)/100;
+  return{pz,co,st,tx,tip,tot:st+tx+tip};
+}
+const nomResto=()=>S.resto==="perso"?"":RESTOS[S.resto].n;
 const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),x=m%60;return h+" h"+(x?" "+String(x).padStart(2,"0"):"")};
 function heure(c){
   const[h,m]=(S.h||"18:00").split(":").map(Number),t=h*60+m;
-  let d=S.mode==="maison"?120+Math.max(0,c.nb-1)*12:45+Math.max(0,c.nb-3)*3+(S.o==="an"?30:0);
+  const d=45+Math.max(0,c.nb-3)*3;
   return hm(t-Math.ceil(d/5)*5);
 }
 function lignes(c){
@@ -552,59 +576,64 @@ function lignes(c){
   if(c.sg)l.push([c.sg,"Sans gluten",liste(S.g),"#1B3FC0"]);
   return{l,f};
 }
-function ingredients(c){
-  const A=c.surf,cr=CROUTES[S.c],k=A/(Math.PI*49),pate=n=>n*A*cr.p/1.7,r=[];
-  const g=x=>x>=1000?(x/1000).toLocaleString("fr-CA",{maximumFractionDigits:2})+" kg":Math.max(5,Math.round(x/5)*5)+" g";
-  const norm=pate(c.nb-c.sg),sg=pate(c.sg),f=norm+sg;
-  if(norm)r.push(["Farine",g(norm)]);if(sg)r.push(["Farine sans gluten (mélange à pain)",g(sg)]);
-  r.push(["Eau tiède",f*.65>=1000?(f*.00065).toLocaleString("fr-CA",{maximumFractionDigits:2})+" L":Math.round(f*.065)*10+" ml"]);
-  r.push(["Levure sèche",Math.max(1,Math.round(f*.008))+" g"],["Sel",Math.max(1,Math.round(f*.02))+" g"],["Huile d'olive",Math.max(5,Math.round(f*.02/5)*5)+" ml"]);
-  r.push(["Sauce tomate",c.nb*A*.75>=1000?(c.nb*A*.00075).toLocaleString("fr-CA",{maximumFractionDigits:2})+" L":Math.round(c.nb*A*.075)*10+" ml"],["Mozzarella",g(c.nb*A*(S.c==="farcie"?2.1:1.3))]);
-  const dil=Math.min(1,4/Math.max(1,S.g.length));
-  for(const x of S.g){const n=GARN[x].v?c.nb:c.reg+c.sg+c.moitie/2;if(n)r.push([GARN[x].n,g(n*k*GARN[x].g*dil)])}
-  return r;
+function dessineRestos(c){
+  const l=Object.keys(RESTOS).map(id=>({id,p:c.nb?prixPizzas(id,c.nb,S.t):RESTOS[id].u[S.t]?0:null}));
+  l.sort((a,b)=>(a.p===null)-(b.p===null)||a.p-b.p);
+  $("restos").innerHTML=l.map(({id,p})=>{
+    const r=RESTOS[id],u=r.u[S.t],d=r.d&&r.d[S.t],f=Object.keys(r.u);
+    return `<button data-v="${id}" aria-pressed="${S.resto===id}"><span><b>${r.n}</b><small>${u?argent(u)+(d?`, ou 2 pour ${argent(d)}`:" chacune"):`Prix connus : ${f.join(", ")} po`}</small></span><strong>${p===null?`<small>Voir en ${proche(r)} po</small>`:argent(p)}</strong></button>`;
+  }).join("")+`<button data-v="perso" aria-pressed="${S.resto==="perso"}"><span><b>Un autre resto</b><small>Entre ton propre prix</small></span><strong>${S.resto==="perso"?argent(prixPizzas("perso",c.nb,S.t)):""}</strong></button>`;
+  $("restos").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.v;S.resto=id;if(id!=="perso"&&!RESTOS[id].u[S.t])S.t=proche(RESTOS[id]);pop();maj();
+    const n=$("restos").querySelector(`[data-v=${id}]`);n&&n.focus({preventScroll:true});
+  });
+  const r=RESTOS[S.resto];
+  $("source").innerHTML=r?`${r.s} Relevé le 31 décembre 2026, sans les extras ni les frais de livraison.<br><a href="${r.l}" target="_blank" rel="noopener">Vérifier le menu et le prix</a>`:"Le prix s'applique à toutes les pizzas de la commande.";
 }
+const proche=r=>+Object.keys(r.u).sort((a,b)=>Math.abs(a-S.t)-Math.abs(b-S.t)||b-a)[0];
 let nbAvant=0,factAvant="";
 function dessineCommande(){
   const c=calcul(S.t),{l,f}=lignes(c),k=cout(c),t=$("tour");
   const col=l.flatMap(x=>Array(x[0]).fill(x[3])),mx=Math.min(col.length,24);
   t.innerHTML=col.slice(0,mx).map((x,i)=>`<i class="${i>=nbAvant?"new":""}" style="--c:${x};left:${[0,5,-4,7,-6,3][i%6]}px;animation-delay:${Math.max(0,i-nbAvant)*50}ms"></i>`).join("");
   nbAvant=mx;
+  dessineRestos(c);
   $("copier").hidden=!c.nb;
   if(!c.nb){$("facture").innerHTML="<p>La table est vide. Ajoute au moins une personne pour voir la commande.</p>";return}
-  let h="<ul>"+l.map(x=>`<li class="ligne"><span class="gros">${x[0]}</span><span><b>${x[1]}</b><small>${esc(x[2])}</small></span></li>`).join("")+"</ul>";
+  let h="<ul>"+l.map(x=>`<li class="ligne"><span class="gros">${x[0]}</span><span><b>${x[1]}</b><small>${esc(x[2])}</small></span></li>`).join("")+listeCotes().map(x=>`<li class="ligne"><span class="gros">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join("")+"</ul>";
   const croute=(Math.PI*S.t*2.54*c.nb/100).toLocaleString("fr-CA",{maximumFractionDigits:1});
-  if(S.mode==="commande"){
-    h+=`<div class="ligne"><span>Sous-total</span><span></span><span class="val">${argent(k.st)}</span></div>`;
-    if(S.taxes)h+=`<div class="ligne"><span>TPS et TVQ</span><span></span><span class="val">${argent(k.tx)}</span></div>`;
-    if(k.tip)h+=`<div class="ligne"><span>Pourboire</span><span></span><span class="val">${argent(k.tip)}</span></div>`;
-    h+=`<div class="ligne fin"><span>Total</span><span></span><span class="val">${argent(k.tot)}</span></div><p>${argent(k.tot/c.n)} par personne</p>`;
-    h+=`<p class="avis"><b>Appelle vers ${heure(c)}</b> pour manger à ${hm(+S.h.split(":")[0]*60+ +S.h.split(":")[1])}. C'est une estimation : demande le délai au resto.</p>`;
-  }else{
-    h+=`<h3>La liste d'épicerie</h3><div class="ing">`+ingredients(c).map(x=>`<label><input type="checkbox"><span>${x[0]}</span><b>${x[1]}</b></label>`).join("")+"</div>";
-    h+=`<p class="avis"><b>Commence la pâte vers ${heure(c)}</b> pour manger à ${hm(+S.h.split(":")[0]*60+ +S.h.split(":")[1])}, levée et cuisson comprises.</p>`;
-  }
-  if(c.sg)h+=`<p class="avis">Si c'est pour une personne cœliaque, ${S.mode==="commande"?"précise-le au resto":"prépare cette pizza en premier, avec des ustensiles propres"} pour éviter la contamination.</p>`;
+  const li=(a,b,x="")=>`<div class="ligne ${x}"><span>${a}</span><span></span><span class="val">${b}</span></div>`;
+  if(k){
+    h+=li(pl(c.nb,"pizza"),argent(k.pz));
+    if(k.co)h+=li("À-côtés",argent(k.co));
+    if(k.tx)h+=li("TPS et TVQ",argent(k.tx));
+    if(k.tip)h+=li("Pourboire",argent(k.tip));
+    h+=li("Total",argent(k.tot),"fin")+`<p>${argent(k.tot/c.n)} par personne</p>`;
+    if(cotesTotal()&&!k.co)h+=`<p class="avis">Le prix des à-côtés n'est pas compris. Tu peux l'ajouter plus haut.</p>`;
+  }else h+=`<p class="avis"><b>Pas de prix en ${S.t} po pour ${nomResto()}.</b> Choisis un autre resto ou change de format.</p>`;
+  const a=hm(+S.h.split(":")[0]*60+ +S.h.split(":")[1]);
+  h+=S.resto==="cuire"?`<p class="avis">Va les chercher au comptoir d'avance : il faut les cuire avant de manger à ${a}.</p>`:`<p class="avis"><b>Appelle vers ${heure(c)}</b> pour manger à ${a}. C'est une estimation : demande le délai au resto.</p>`;
+  if(c.sg)h+=`<p class="avis">Si c'est pour une personne cœliaque, précise-le au resto pour éviter la contamination. Le supplément sans gluten n'est pas compris dans le prix.</p>`;
   h+=`<p class="avis">En tout, ça fait ${croute} m de croûte à croquer.</p>`;
   $("facture").innerHTML=h;
 }
+const listeCotes=()=>Object.keys(COTES).filter(k=>S.k[k]).map(k=>[S.k[k],COTES[k].n,COTES[k].u]);
 function dessineRegl(){
-  const com=S.mode==="commande";
-  $("regl").innerHTML=`<label>On mange à<input class="champ" type="time" id="h" value="${esc(S.h)}"></label>`+(com?`<label><span id="lp">Prix d'une ${S.t} po ($)</span><input class="champ" type="number" inputmode="decimal" min="0" step="0.5" id="prix" value="${+S.prix[S.t]}"></label><label>Pourboire (%)<input class="champ" type="number" inputmode="numeric" min="0" id="tip" value="${+S.tip}"></label><label class="coche"><input type="checkbox" id="tx" ${S.taxes?"checked":""}>Ajouter les taxes du Québec</label><p class="note">Les prix de départ sont approximatifs : mets ceux de ton resto.</p>`:"");
+  const ch=(id,n,v,pas)=>`<label>${n}<input class="champ" type="number" inputmode="decimal" min="0" step="${pas}" id="${id}" value="${v}"></label>`;
+  $("regl").innerHTML=(S.resto==="perso"?ch("prix",`Prix d'une ${S.t} po ($)`,+S.prix[S.t],.01):"")+(cotesTotal()?ch("pc","Prix des à-côtés ($)",+S.prixCotes||"",.01):"")+`<label>On mange à<input class="champ" type="time" id="h" value="${esc(S.h)}"></label>`+ch("tip","Pourboire (%)",+S.tip,1)+`<label class="coche"><input type="checkbox" id="tx" ${S.taxes?"checked":""}>Ajouter les taxes du Québec</label>`;
+  const num=(id,f)=>{const e=$(id);if(e)e.oninput=()=>{f(Math.max(0,+e.value||0));fini()}};
+  num("prix",v=>S.prix[S.t]=v);num("pc",v=>S.prixCotes=v);num("tip",v=>S.tip=v);
   $("h").oninput=e=>{if(e.target.value){S.h=e.target.value;fini()}};
-  if(com){
-    $("prix").oninput=e=>{S.prix[S.t]=Math.max(0,+e.target.value||0);fini()};
-    $("tip").oninput=e=>{S.tip=Math.max(0,+e.target.value||0);fini()};
-    $("tx").onchange=e=>{S.taxes=e.target.checked;fini()};
-  }
+  $("tx").onchange=e=>{S.taxes=e.target.checked;fini()};
 }
 function fini(){dessineCommande();garder()}
 function texte(){
   const c=calcul(S.t),{l,f}=lignes(c);
   let t=`${pl(c.nb,"pizza")} pour ${pl(c.n,"personne")} (${f})\n`+l.map(x=>`- ${x[0]} × ${x[1]} : ${x[2]}`).join("\n");
-  if(S.k.length)t+="\nÀ côté : "+S.k.map(k=>COTES[k][0].replace(/^\S+ /,"").toLowerCase()).join(", ");
-  if(S.mode==="commande"){const k=cout(c);t+=`\nTotal estimé : ${argent(k.tot)} (${argent(k.tot/c.n)} par personne)`}
-  else t+="\n\nÉpicerie :\n"+ingredients(c).map(x=>`- ${x[0]} : ${x[1]}`).join("\n");
+  const co=listeCotes(),k=cout(c);
+  if(co.length)t+="\n"+co.map(x=>`- ${x[0]} × ${x[1]} (${x[2]})`).join("\n");
+  if(nomResto())t+=`\nResto : ${nomResto()}`;
+  if(k)t+=`\nTotal estimé : ${argent(k.tot)} (${argent(k.tot/c.n)} par personne)`;
   return t;
 }
 $("copier").onclick=async()=>{
@@ -621,10 +650,11 @@ $("copier").onclick=async()=>{
 function pasHTML(k,n,h,ic){return`<div class="rang">${ic}<div class="qui">${n}<small>${h}</small></div><div class="pas"><button data-k="${k}" data-d="-1" aria-label="Enlever : ${n}">−</button><input type="number" inputmode="numeric" min="0" max="99" data-k="${k}" aria-label="${n}"><button data-k="${k}" data-d="1" aria-label="Ajouter : ${n}">+</button></div></div>`}
 $("gens").innerHTML=Object.keys(KIND).map((k,i)=>pasHTML(k,KIND[k].n,KIND[k].h,`<svg viewBox="-26 -${k==="enfant"?38:28} 52 ${k==="enfant"?62:54}" aria-hidden="true">${visage(k,i)}</svg>`)).join("");
 $("regimes").innerHTML=pasHTML("vege","Végétariens","Ils auront leurs pizzas",'<svg viewBox="-14 -14 28 28" aria-hidden="true"><use href="#g-basilic"/></svg>')+pasHTML("sg","Sans gluten","Pizzas à part",'<svg viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0 12V-10M0-4L-6-9M0-4L6-9M0 2L-6-3M0 2L6-3M0 8L-6 3M0 8L6 3" stroke="#A8702F" stroke-width="3" stroke-linecap="round"/><path d="M-11 11L11-11" stroke="#CF2A20" stroke-width="3"/></svg>');
-const lire=k=>k in KIND?S.q[k]:S[k];
+$("cotes").innerHTML=Object.keys(COTES).map(k=>pasHTML(k,COTES[k].n,`${COTES[k].u}, remplace ${COTES[k].p===.5?"une demi-pointe":pl(COTES[k].p,"pointe").replace(".",",")}`,`<span class="emo" aria-hidden="true">${COTES[k].e}</span>`)).join("");
+const lire=k=>k in KIND?S.q[k]:k in COTES?S.k[k]:S[k];
 function ecrire(k,v){
   v=Math.max(0,Math.min(99,Math.round(+v)||0));
-  if(k in KIND)S.q[k]=v;else S[k]=Math.min(v,total()-(k==="vege"?S.sg:S.vege));
+  if(k in KIND)S.q[k]=v;else if(k in COTES)S.k[k]=v;else S[k]=Math.min(v,total()-(k==="vege"?S.sg:S.vege));
   S.vege=Math.min(S.vege,total());S.sg=Math.min(S.sg,total()-S.vege);
 }
 document.querySelectorAll(".pas button").forEach(b=>b.onclick=()=>{const a=lire(b.dataset.k);ecrire(b.dataset.k,a+ +b.dataset.d);if(lire(b.dataset.k)!==a)pop(+b.dataset.d>0);maj()});
@@ -650,15 +680,11 @@ choix("garn",GARN,(g,k)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true"><g><us
   if(!a&&k==="ananas")dire("De l'ananas! La table est divisée.");
   if(!a&&k==="anchois")dire("Des anchois. Audacieux.");
 },"");
-choix("tailles",TAILLES,(p,k)=>`<span class="rond" style="width:${k*3.3}px;height:${k*3.3}px"></span>${k} po<small data-t="${k}"></small>`,k=>{S.t=+k;maj();dessineRegl()},"");
+choix("tailles",TAILLES,(p,k)=>`<span class="rond" style="width:${k*3.3}px;height:${k*3.3}px"></span>${k} po<small data-t="${k}"></small>`,k=>{S.t=+k;maj()},"");
 choix("croutes",CROUTES,c=>c.n,k=>{S.c=k;maj()});
-choix("occ",OCC,o=>`<span class="e">${o.e}</span>${o.n}<small>${o.f===1?"Appétit habituel":"Appétit "+(o.f>1?"+":"−")+Math.round(Math.abs(o.f-1)*100)+" %"}</small>`,k=>{S.o=k;maj()},"");
-choix("cotes",COTES,c=>c[0],k=>{S.k=S.k.includes(k)?S.k.filter(x=>x!==k):[...S.k,k];maj()});
-choix("restes",RESTES,r=>r[0],k=>{S.r=+k;maj()});
-choix("mode",{commande:"On commande",maison:"On la fait maison"},x=>x,k=>{S.mode=k;maj();dessineRegl()},"");
 $("son").onclick=()=>{S.son=!S.son;pop();etatSon();garder()};
 const etatSon=()=>{$("son").textContent=S.son?"🔊":"🔇";$("son").setAttribute("aria-pressed",S.son)};
-$("zero").onclick=()=>{const s=S.son;S=defaut();S.son=s;$("noms").value="";maj(S.g);dessineRegl();scrollTo({top:0,behavior:calme?"auto":"smooth"})};
+$("zero").onclick=()=>{const s=S.son;S=defaut();S.son=s;$("noms").value="";maj(S.g);scrollTo({top:0,behavior:calme?"auto":"smooth"})};
 
 let nbVu=null;
 function maj(neuves,sauf){
@@ -672,17 +698,21 @@ function maj(neuves,sauf){
   if(c.nb!==nbVu){const e=$("nb");e.textContent=c.nb;if(nbVu!==null){e.classList.remove("boing");void e.offsetWidth;e.classList.add("boing")}nbVu=c.nb}
   $("barreTxt").textContent=pl(c.nb,"pizza");
   document.querySelectorAll(".pas input").forEach(i=>{if(i!==sauf)i.value=lire(i.dataset.k)});
-  document.querySelectorAll(".pas button").forEach(b=>{const k=b.dataset.k,v=lire(k);b.disabled=+b.dataset.d<0?v<=0:k in KIND?v>=99:S.vege+S.sg>=total()});
+  document.querySelectorAll(".pas button").forEach(b=>{const k=b.dataset.k,v=lire(k);b.disabled=+b.dataset.d<0?v<=0:k in KIND||k in COTES?v>=99:S.vege+S.sg>=total()});
   $("appetit").value=S.app;$("appTxt").textContent=APP[S.app][0];$("appetit").setAttribute("aria-valuetext",APP[S.app][0]);
   const cle=a=>[...a].sort().join();
   presse("recettes",k=>k!=="?"&&cle(RECETTES[k])===cle(S.g));
-  presse("garn",k=>S.g.includes(k));presse("tailles",k=>+k===S.t);presse("croutes",k=>k===S.c);presse("occ",k=>k===S.o);
-  presse("cotes",k=>S.k.includes(k));presse("restes",k=>+k===S.r);presse("mode",k=>k===S.mode);
+  presse("garn",k=>S.g.includes(k));presse("tailles",k=>+k===S.t);presse("croutes",k=>k===S.c);
+  if(c.ote){
+    const m=calcul(S.t,true).nb-c.nb,p=c.ote.toLocaleString("fr-CA",{maximumFractionDigits:1})+(c.ote<2?" pointe":" pointes");
+    $("bilan").textContent=(c.plafond?`Ça fait beaucoup d'à-côtés! On garde quand même au moins la moitié de la pizza : ${p} de moins`:`Tes à-côtés remplacent ${p} (en format 14 po)`)+(m>0?`, donc ${pl(m,"pizza")} de moins à commander.`:". Le nombre de pizzas reste le même, mais il y aura plus de surplus.");
+  }else $("bilan").textContent="Ajoute des portions : le nombre de pizzas s'ajuste tout seul.";
+  dessineRegl();
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=pl(calcul(+e.dataset.t).nb,"pizza"));
   $("crouteTxt").textContent=CROUTES[S.c].t;
   fini();
 }
-$("noms").value=S.noms;etatSon();maj(S.g);dessineRegl();
+$("noms").value=S.noms;etatSon();maj(S.g);
 if("IntersectionObserver"in window){
   const vu={};const o=new IntersectionObserver(es=>{es.forEach(e=>vu[e.target.id]=e.isIntersecting);$("barre").classList.toggle("on",!vu.table&&!vu.commande)});
   o.observe($("table"));o.observe($("commande"));
