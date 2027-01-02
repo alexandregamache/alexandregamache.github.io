@@ -24,15 +24,15 @@ svg{width:100%;background:var(--card);border:1px solid var(--line)}svg text{fill
 <h1>Mon plan de retraite au Québec</h1>
 <p class="n">Projection de 2027 à 100 ans. Chaque changement relance le calcul.</p>
 <div class="g" id="f"></div>
-<label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:14px;color:var(--ink)"><input type="checkbox" id="auto" checked style="width:auto">Optimiser automatiquement la cible de retrait REER</label><label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:8px;color:var(--ink)"><input type="checkbox" id="autoA" style="width:auto">Optimiser aussi les âges du RRQ et de la PSV (remplace mes âges)</label><p class="n">Vos saisies sont enregistrées automatiquement dans ce navigateur. <button type="button" id="raz">Rétablir les exemples</button></p><details><summary>Fonds de pension à prestations déterminées (type Hydro-Québec)</summary><div class="g"><label>Je participe à un tel régime<select id="pd"><option value="0">Non</option><option value="1">Oui</option></select></label></div><div class="g" id="pf" style="margin-top:10px"></div><p class="n">Modèle inspiré du RRHQ pour le service à compter de 2025 : rente de 2,25 % par année, coordonnée à 65 ans, sans réduction à 60 ans ou avec 85 points (au moins 15 ans de service), indexation partielle. Le service d’avant 2025 a des règles un peu plus généreuses. Si vous partez avant 55 ans, la rente est différée à 65 ans, sans raccordement ni indexation d’ici là (hypothèse prudente). Comparez avec votre relevé annuel.</p></details><details><summary>Mes relevés officiels (facultatif)</summary><p class="n">Laissez 0 pour conserver l’estimation de la page.<br><b>RRQ</b> : relevé de participation de Retraite Québec, rente mensuelle estimée à 65 ans. La page la réduit si vous cessez de travailler avant 65 ans, en supposant que le relevé prévoit des cotisations jusqu’à cet âge.<br><b>Fonds de pension</b> : relevé annuel, rente accumulée à ce jour (utilisé seulement si la participation au régime est à « Oui »).<br><b>ARC</b> : reportez les droits REER et CELI de votre avis de cotisation ou de Mon dossier dans les champs de droits inutilisés en haut de la page.</p><div class="g" id="of"></div></details><details><summary>Hypothèses avancées</summary><div class="g" id="h"></div></details>
+<label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:14px;color:var(--ink)"><input type="checkbox" id="auto" checked style="width:auto">Optimiser automatiquement la cible de retrait REER</label><label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:8px;color:var(--ink)"><input type="checkbox" id="autoA" style="width:auto">Optimiser aussi les âges du RRQ et de la PSV (remplace mes âges)</label><label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:8px;color:var(--ink)"><input type="checkbox" id="zero" checked style="width:auto">Dépenser le surplus à la retraite pour finir avec un solde près de zéro</label><div class="g" style="margin-top:10px"><label>Remboursement d’impôt lié aux cotisations REER/CELIAPP<select id="remb"><option value="1">Reçu l’année suivante (budget de liquidités)</option><option value="0">Disponible la même année (ancien calcul)</option></select></label></div><label style="flex-direction:row;gap:8px;justify-content:flex-start;margin-top:8px;color:var(--ink)"><input type="checkbox" id="transf" style="width:auto">Permettre de transférer du non enregistré, puis du CELI, vers le REER</label><p class="n">Vos saisies sont enregistrées automatiquement dans ce navigateur. <button type="button" id="raz">Rétablir les exemples</button></p><details><summary>Fonds de pension à prestations déterminées (type Hydro-Québec)</summary><div class="g"><label>Je participe à un tel régime<select id="pd"><option value="0">Non</option><option value="1">Oui</option></select></label></div><div class="g" id="pf" style="margin-top:10px"></div><p class="n">Modèle inspiré du RRHQ pour le service à compter de 2025 : rente de 2,25 % par année, coordonnée à 65 ans, sans réduction à 60 ans ou avec 85 points (au moins 15 ans de service), indexation partielle. Le service d’avant 2025 a des règles un peu plus généreuses. Si vous partez avant 55 ans, la rente est différée à 65 ans, sans raccordement ni indexation d’ici là (hypothèse prudente). Comparez avec votre relevé annuel.</p></details><details><summary>Mes relevés officiels (facultatif)</summary><p class="n">Laissez 0 pour conserver l’estimation de la page.<br><b>RRQ</b> : relevé de participation de Retraite Québec, rente mensuelle estimée à 65 ans. La page la réduit si vous cessez de travailler avant 65 ans, en supposant que le relevé prévoit des cotisations jusqu’à cet âge.<br><b>Fonds de pension</b> : relevé annuel, rente accumulée à ce jour (utilisé seulement si la participation au régime est à « Oui »).<br><b>ARC</b> : reportez les droits REER et CELI de votre avis de cotisation ou de Mon dossier dans les champs de droits inutilisés en haut de la page.</p><div class="g" id="of"></div></details><details><summary>Hypothèses avancées</summary><div class="g" id="h"></div></details>
 <div class="res" id="res" aria-live="polite"></div>
 <h2>Évolution de l’épargne</h2><div class="k" id="k"></div><svg id="c" viewBox="0 0 900 300" role="img" aria-label="Soldes par compte selon l’âge"></svg>
-<h2>D’où vient votre revenu à la retraite</h2><p class="n">Montants bruts par année. La ligne pointillée montre vos dépenses : ce qui la dépasse sert à payer l’impôt ou est réépargné. Touchez ou survolez une barre pour voir le détail.</p><div class="k" id="k2"></div><svg id="c2" viewBox="0 0 900 300" role="img" aria-label="Sources de revenu à la retraite selon l’âge"></svg><p id="d2" class="n" aria-live="polite"></p><h2>Détail année par année</h2><p class="n">Flux : positif = cotisation, négatif = retrait. Soldes en fin d’année.</p><div class="w"><table id="t"></table></div>
+<h2>D’où vient votre revenu à la retraite</h2><p class="n">Montants bruts par année. La ligne pointillée montre vos dépenses : ce qui la dépasse sert à payer l’impôt ou est réépargné. Touchez ou survolez une barre pour voir le détail.</p><div class="k" id="k2"></div><svg id="c2" viewBox="0 0 900 300" role="img" aria-label="Sources de revenu à la retraite selon l’âge"></svg><p id="d2" class="n" aria-live="polite"></p><h2>Détail année par année</h2><p class="n">Flux : positif = cotisation, négatif = retrait. En mode budget de liquidités, l’impôt des années de travail est celui retenu sur la paie et le remboursement arrive l’année suivante (aucun remboursement supposé la première année). Soldes en fin d’année.</p><div class="w"><table id="t"></table></div>
 <h2>Limites du modèle</h2>
 <p class="n">Paramètres 2027 (impôt, RRQ, assurance-emploi, CELI, REER, PSV). Abattement du Québec de 16,5 % inclus. Personne seule, résidence complète au Canada. La rente du RRQ est une estimation selon le salaire et les années de cotisation. Le Supplément de revenu garanti, le fractionnement de pension, les frais médicaux, le fonds de solidarité, les autres types de régimes d’employeur, la valeur d’une résidence et l’impôt au décès ne sont pas modélisés. Si vous achetez une propriété, le CELIAPP sort du portefeuille comme mise de fonds, et les dépenses ne changent pas automatiquement. Ceci n’est pas un avis financier : validez avec un planificateur financier.</p>
 </main><script>
 const F=[['age','Âge',40],['sal','Salaire brut ($)',90000],['reer','Solde REER',200000],['celi','Solde CELI',100000],['app','Solde CELIAPP',40000],['ne','Solde non enregistré',10000],['dep','Dépenses actuelles / an',40000],['depR','Dépenses à la retraite / an',40000],['dC','Droits CELI inutilisés',10000],['dA','Droits CELIAPP inutilisés',0],['dR','Droits REER inutilisés',50000]];
-const H=[['ret','Âge de retraite (0 = calcul automatique)',0],['r1','Rendement avant retraite (%)',5.5],['r2','Rendement à la retraite (%)',4.5],['inf','Inflation (%)',2.1],['aug','Hausse de salaire au-delà de l’inflation (%)',0.5],['deb','Âge au début de carrière',23],['qa','Début de la rente RRQ (60 à 72)',65],['oa','Début de la PSV (65 à 70)',65],['vie','CELIAPP : cotisations à vie restantes',0],['maison','Âge d’achat d’une maison (0 = aucun)',0],['cible','Retrait REER prioritaire : revenu imposable jusqu’à',56055],['tne','Impôt sur le rendement non enregistré (%)',30],['fin','Âge au décès',100]];
+const H=[['ret','Âge de retraite (0 = calcul automatique)',0],['r1','Rendement avant retraite (%)',5.5],['r2','Rendement à la retraite (%)',4.5],['inf','Inflation (%)',2.1],['aug','Hausse de salaire au-delà de l’inflation (%)',0.5],['deb','Âge au début de carrière',23],['qa','Début de la rente RRQ (60 à 72)',65],['oa','Début de la PSV (65 à 70)',65],['vie','CELIAPP : cotisations à vie restantes',0],['maison','Âge d’achat d’une maison (0 = aucun)',0],['cible','Retrait REER prioritaire : revenu imposable jusqu’à',56055],['plan','Cotisation REER : ne pas déduire sous un revenu imposable de',56055],['tne','Impôt sur le rendement non enregistré (%)',30],['fin','Âge au décès',100]];
 const P=[['svc','Années de service déjà accumulées',10],['cot','Cotisation de l’employé (% du salaire)',11],['acc','Crédit de rente par année (%)',2.25],['coord','Coordination à 65 ans (%)',0.9],['red','Réduction par année d’anticipation (%)',5]];
 const O=[['rrqr','RRQ : rente mensuelle à 65 ans selon le relevé ($)',0],['pa','Pension accumulée, annuelle, avant 65 ans ($)',0],['pv','Pension accumulée, annuelle, à compter de 65 ans ($)',0],['fer','Facteur d’équivalence, case 52 du T4 ($)',0]];
 for(const[l,id]of[[F,'f'],[H,'h'],[P,'pf'],[O,'of']])document.getElementById(id).innerHTML=l.map(([k,n,v])=>`<label>${n}<input type="number" step="any" id="${k}" value="${v}"></label>`).join('');
@@ -50,7 +50,7 @@ function impot(inc,work,age,psv,elig=0){
  return fed+qc+pay+Math.min(psv,Math.max(0,n-97801)*.15)}
 const minF=a=>{if(a<72)return 1/(90-a);const p=[[72,.054],[75,.0582],[80,.0682],[85,.0851],[90,.1192],[95,.2],[200,.2]];let i=0;while(a>p[i+1][0])i++;const[x,y]=p[i],[u,v]=p[i+1];return y+(v-y)*(a-x)/(u-x)};
 function sim(p,R,depR){
- let{reer,celi,app,ne}=p,dC=p.dC,dA=p.dA,dR=p.dR,vie=p.vie,sal=p.sal,back=0,ok=true;const rows=[];
+ let{reer,celi,app,ne}=p,dC=p.dC,dA=p.dA,dR=p.dR,vie=p.vie,sal=p.sal,back=0,ok=true,remb=0;const rows=[];
  const i=p.inf/100,re=x=>(1+x/100)/(1+i)-1;
  const q=Math.min(72,Math.max(60,p.qa)),o=Math.min(70,Math.max(65,p.oa));
  const an=v=>Math.max(0,Math.min(1,(v-p.deb)/39));
@@ -60,17 +60,27 @@ function sim(p,R,depR){
  const A=p.pa||p.acc/100*p.sal*p.svc,B=p.pv||Math.max(0,A-p.coord/100*Math.min(p.sal,87400)*p.svc),g0=p.sal?sm5/p.sal:1,fut=Math.max(0,R-p.age);
  const brut=p.pd?(A*g0+p.acc/100*sm5*fut)*k:0,co=p.pd?brut-(B*g0+(p.acc*sm5-p.coord*Math.min(sm5,87400))/100*fut)*k:0,idx=p.inf<=2?p.inf:p.inf<=5?2:p.inf-3;
  for(let a=p.age;a<=p.fin;a++){
-  const work=a<R,f={reer:0,celi:0,app:0,ne:0};let inc,tax,dep,short=0,sr=0,sp=0,sw=0,sd=0;
+  const work=a<R,f={reer:0,celi:0,app:0,ne:0};let inc,tax,dep,short=0,sr=0,sp=0,sw=0,sd=0;const recu=remb;remb=0;
   if(a>p.age){dC+=7500+back;back=0}
   if(app&&(a==p.maison||(!p.maison&&(a>=p.age+10||!work)))){if(a!=p.maison){reer+=app;f.reer+=app}f.app=-app;app=0;vie=0}
   if(work){
    inc=sal;dep=p.dep;if(a>p.age){const fe=p.pd?(p.fer?p.fer*sal/(p.sal||1):Math.max(0,9*(p.acc*sal-p.coord*Math.min(sal,87400))/100-600)):0;dR+=Math.max(0,Math.min(35390,sal*.18)-fe);if(vie>0)dA=Math.min(16000,dA+8000)}
-   const cot=p.pd?sal*p.cot/100:0,cash=d=>sal-cot-impot(sal-d-cot,sal,a,0)-dep,c0=cash(0);
+   const cot=p.pd?sal*p.cot/100:0,cash=d=>sal-cot-impot(sal-d-cot,sal,a,0)-dep,c0=cash(0);let dapp,dre,c,left;
+   if(!p.remb){
    const rr=p.ord=='R'?dR:0;let d=0;for(let n=0;n<12;n++)d=Math.max(0,Math.min(cash(d),Math.min(dA,vie)+rr));
-   let dapp=Math.min(d,dA,vie),dre=d-dapp,left=cash(d)-d;
-   let c=Math.max(0,Math.min(left,dC));left-=c;
+   dapp=Math.min(d,dA,vie);dre=d-dapp;left=cash(d)-d;
+   c=Math.max(0,Math.min(left,dC));left-=c;
    if(p.ord=='C'&&left>0){let x=0;for(let n=0;n<12;n++)x=Math.min(dR,Math.max(0,cash(d+x)-d-c));dre+=x;left=cash(d+x)-d-x-c}
+   }else{
+    const liq=c0+recu,dispo=Math.max(0,liq),cap=Math.max(0,sal-cot-p.plan),budget=dispo+(p.transf?ne+(p.ord=='R'?celi:0):0);
+    dapp=Math.max(0,Math.min(budget,dA,vie,cap));
+    c=p.ord=='C'?Math.max(0,Math.min(dispo-dapp,dC)):0;
+    dre=Math.max(0,Math.min(budget-dapp-c,dR,cap-dapp));
+    if(p.ord=='R')c=Math.max(0,Math.min(liq-dapp-dre,dC));
+    left=liq-dapp-dre-c;
+   }
    tax=impot(sal-dapp-dre-cot,sal,a,0)+cot;
+   if(p.remb){const retenu=impot(sal-cot,sal,a,0)+cot;remb=retenu-tax;tax=retenu}
    f.app+=dapp;app+=dapp;dA-=dapp;vie-=dapp;f.reer+=dre;reer+=dre;dR-=dre;f.celi+=c;celi+=c;dC-=c;
    if(left>=0){f.ne+=left;ne+=left}else{let m=-left;const u=Math.min(m,ne);ne-=u;f.ne-=u;m-=u;const v=Math.min(m,celi);celi-=v;f.celi-=v;back+=v;short=m-v}
    sal*=1+p.aug/100;
@@ -79,16 +89,16 @@ function sim(p,R,depR){
    const net=w=>pen+w-impot(pen+w,0,a,psv,db);
    const solve=t=>{let l=0,h=reer;if(net(h)<=t)return h;for(let n=0;n<30;n++){const m=(l+h)/2;net(m)<t?l=m:h=m}return h};
    const min=reer*minF(a);
-   let w=Math.max(min,Math.min(solve(dep),Math.max(0,p.cible-pen),reer));w=Math.min(w,reer);
-   let gap=dep-net(w);
+   let w=Math.max(min,Math.min(solve(dep-recu),Math.max(0,p.cible-pen),reer));w=Math.min(w,reer);
+   let gap=dep-recu-net(w);
    if(gap<0){const s=-gap,c=Math.min(s,dC);celi+=c;dC-=c;f.celi+=c;ne+=s-c;f.ne+=s-c}
    else{const u=Math.min(gap,ne);ne-=u;f.ne-=u;gap-=u;const v=Math.min(gap,celi);celi-=v;f.celi-=v;back+=v;gap-=v;
-    if(gap>1){const w2=Math.max(w,solve(dep));gap-=net(w2)-net(w);w=w2}short=Math.max(0,gap)}
+    if(gap>1){const w2=Math.max(w,solve(dep-recu));gap-=net(w2)-net(w);w=w2}short=Math.max(0,gap)}
    sd=db;sr=a>=q?rrq:0;sp=psv;sw=w;reer-=w;f.reer-=w;inc=pen+w;tax=impot(inc,0,a,psv,db);
   }
   if(short>50)ok=false;
   const g=re(work?p.r1:p.r2);reer*=1+g;celi*=1+g;app*=1+g;ne*=1+re((work?p.r1:p.r2)*(1-p.tne/100));
-  rows.push({a,work,inc,tax,dep,f,reer,celi,app,ne,short,tot:reer+celi+app+ne,pen:sr+sp+sd,sr,sp,sw,sd});
+  rows.push({a,work,inc,tax,dep,f,reer,celi,app,ne,short,tot:reer+celi+app+ne,pen:sr+sp+sd,sr,sp,sw,sd,recu});
  }
  return{rows,ok,rrq}}
 function solve(p){
@@ -99,20 +109,22 @@ function maxDep(p,R){let l=0,h=300000;for(let n=0;n<13;n++){const m=(l+h)/2;sim(
 function optimise(p){
  const base=solve(p);let b={...p},R=base.R,best=maxDep(b,R);
  const essai=(k,vals)=>{for(const v of vals){const q={...b,[k]:v},m=maxDep(q,R);if(m>best+25){best=m;b=q}}};
- const passe=()=>{essai('cible',[0,10000,15000,20000,25000,30000,35000,40000,45000,50000,60000]);if(p.autoA){essai('qa',[60,62,65,67,70,72]);essai('oa',[65,67,70])}essai('cible',[-4000,-2000,2000,4000].map(d=>Math.max(0,b.cible+d)))};
+ const passe=()=>{essai('cible',[0,10000,15000,20000,25000,30000,35000,40000,45000,50000,60000]);if(p.remb)essai('plan',[0,56055,70000,90000,112105]);if(p.autoA){essai('qa',[60,62,65,67,70,72]);essai('oa',[65,67,70])}essai('cible',[-4000,-2000,2000,4000].map(d=>Math.max(0,b.cible+d)))};
  passe();
  while(!p.ret&&R>p.age&&maxDep(b,R-1)>=p.depR){R--;best=maxDep(b,R);passe()}
  const s=solve({...b,ret:R});
  return{...s,b,base}}
 const $=x=>Math.round(x).toLocaleString('fr-CA')+' $';
 function draw(){
- const p={};for(const[k]of F.concat(H,P,O))p[k]=+document.getElementById(k).value||0;p.ord=document.getElementById('ord').value;p.pd=+document.getElementById('pd').value;
+ const p={};for(const[k]of F.concat(H,P,O))p[k]=+document.getElementById(k).value||0;p.ord=document.getElementById('ord').value;p.remb=+document.getElementById('remb').value;p.transf=document.getElementById('transf').checked;p.pd=+document.getElementById('pd').value;
  p.fin=Math.min(120,Math.max(p.age+1,p.fin));
- p.autoA=document.getElementById('autoA').checked;{const o=document.getElementById('auto').checked;document.getElementById('cible').disabled=o;for(const k of['qa','oa'])document.getElementById(k).disabled=o&&p.autoA}
- const nom=+document.getElementById('nom').value,auto=document.getElementById('auto').checked,s=auto?optimise(p):solve(p),x=a=>nom?Math.pow(1+p.inf/100,a-p.age+1):1,last=s.rows.at(-1);
+ p.autoA=document.getElementById('autoA').checked;{const o=document.getElementById('auto').checked;document.getElementById('cible').disabled=o;document.getElementById('plan').disabled=o||!p.remb;document.getElementById('transf').disabled=!p.remb;for(const k of['qa','oa'])document.getElementById(k).disabled=o&&p.autoA}
+ const nom=+document.getElementById('nom').value,auto=document.getElementById('auto').checked,s=auto?optimise(p):solve(p),x=a=>nom?Math.pow(1+p.inf/100,a-p.age+1):1,zero=document.getElementById('zero').checked&&s.ok&&s.max>p.depR;
+ if(zero)s.rows=sim(s.b||p,s.R,s.max).rows;
+ const last=s.rows.at(-1);
  document.getElementById('res').innerHTML=(s.ok?`<strong>Retraite possible à ${s.R} ans (${2027+s.R-p.age})</strong>`:`<strong style="color:var(--bad)">À ${s.R} ans, l’argent manque à ${s.rows.find(r=>r.short>50).a} ans</strong>`)+
- `Dépenses prévues : ${$(p.depR)} par an après impôt.<br>Niveau de vie maximal soutenable jusqu’à ${p.fin} ans : <b>${$(s.max)} par an</b> (${$(s.max/12)} par mois), en dollars d’aujourd’hui.<br>Rente RRQ estimée : ${$(s.rrq)} par an. Capital restant à ${p.fin} ans : ${$(last.tot*x(last.a))}.`;
- if(auto)document.getElementById('res').innerHTML+=`<br><br><b>Stratégie retenue :</b> retrait REER jusqu’à un revenu imposable d’environ ${$(s.b.cible)}, RRQ à ${s.b.qa} ans, PSV à ${s.b.oa} ans.<br>Sans optimisation (vos réglages) : retraite à ${s.base.R} ans, maximum de ${$(s.base.max)} par an.`;
+ `Dépenses prévues : ${$(p.depR)} par an après impôt.<br>`+(zero?`<b>Le plan ci-dessous dépense ${$(s.max)} par an à la retraite</b> pour utiliser toute l’épargne.<br>`:'')+`Niveau de vie maximal soutenable jusqu’à ${p.fin} ans : <b>${$(s.max)} par an</b> (${$(s.max/12)} par mois), en dollars d’aujourd’hui.<br>Rente RRQ estimée : ${$(s.rrq)} par an. Capital restant à ${p.fin} ans : ${$(last.tot*x(last.a))}.`;
+ if(auto)document.getElementById('res').innerHTML+=`<br><br><b>Stratégie retenue :</b> retrait REER jusqu’à un revenu imposable d’environ ${$(s.b.cible)}, `+(p.remb?`cotisations REER sans descendre sous un revenu imposable de ${$(s.b.plan)}, `:'')+`RRQ à ${s.b.qa} ans, PSV à ${s.b.oa} ans.<br>Sans optimisation (vos réglages) : retraite à ${s.base.R} ans, maximum de ${$(s.base.max)} par an.`;
  const C=[['reer','REER'],['celi','CELI'],['app','CELIAPP'],['ne','Non enregistré']];
  document.getElementById('k').innerHTML=C.map(([k,n])=>`<span><i style="background:var(--${k})"></i>${n}</span>`).join('');
  const M=Math.max(1,...s.rows.map(r=>r.tot*x(r.a))),bw=820/s.rows.length;let g='';
@@ -120,8 +132,8 @@ function draw(){
  s.rows.forEach((r,j)=>{let y=270;const X=70+j*bw;for(const[k]of C){const h=Math.max(0,r[k])*x(r.a)/M*248;y-=h;g+=`<rect x="${X}" y="${y}" width="${bw*.8}" height="${h}" fill="var(--${k})"><title>${r.a} ans, total ${$(r.tot*x(r.a))}</title></rect>`}if(r.a%10==0)g+=`<text x="${X}" y="288">${r.a}</text>`;if(r.a==s.R)g+=`<line x1="${X}" x2="${X}" y1="10" y2="270" stroke="var(--ink)" stroke-dasharray="4"/><text x="${X+4}" y="18">Retraite</text>`});
  document.getElementById('c').innerHTML=g;
  revenus(s,x,p);
- document.getElementById('t').innerHTML='<tr>'+['Année','Âge','Revenu imposable brut','dont pension, RRQ, PSV','Impôt et cotisations','Dépenses','Flux REER','Flux CELI','Flux CELIAPP','Flux non enr.','Solde REER','Solde CELI','Solde CELIAPP','Solde non enr.','Total'].map(h=>`<th>${h}</th>`).join('')+'</tr>'+
- s.rows.map(r=>{const m=x(r.a),c=v=>`<td>${$(v*m)}</td>`;return`<tr class="${r.short>50?'x':r.a==s.R?'r':''}"><td>${2027+r.a-p.age}</td><td>${r.a}</td>`+[r.inc,r.pen,r.tax,r.dep,r.f.reer,r.f.celi,r.f.app,r.f.ne,r.reer,r.celi,r.app,r.ne,r.tot].map(c).join('')+'</tr>'}).join('')}
+ document.getElementById('t').innerHTML='<tr>'+['Année','Âge','Revenu imposable brut','dont pension, RRQ, PSV','Impôt et cotisations','Remb. REER reçu','Dépenses','Flux REER','Flux CELI','Flux CELIAPP','Flux non enr.','Solde REER','Solde CELI','Solde CELIAPP','Solde non enr.','Total'].map(h=>`<th>${h}</th>`).join('')+'</tr>'+
+ s.rows.map(r=>{const m=x(r.a),c=v=>`<td>${$(v*m)}</td>`;return`<tr class="${r.short>50?'x':r.a==s.R?'r':''}"><td>${2027+r.a-p.age}</td><td>${r.a}</td>`+[r.inc,r.pen,r.tax,r.recu,r.dep,r.f.reer,r.f.celi,r.f.app,r.f.ne,r.reer,r.celi,r.app,r.ne,r.tot].map(c).join('')+'</tr>'}).join('')}
 const SRC=[['Fonds de pension','#7a8b2e',r=>r.sd],['RRQ','#d4632f',r=>r.sr],['PSV','#c2477f',r=>r.sp],['Retraits REER/FERR','var(--reer)',r=>r.sw],['Retraits CELI','var(--celi)',r=>Math.max(0,-r.f.celi)],['Retraits non enregistré','var(--ne)',r=>Math.max(0,-r.f.ne)]];
 function revenus(s,x,p){
  const R=s.rows.filter(r=>!r.work),el=id=>document.getElementById(id);
@@ -135,8 +147,8 @@ function revenus(s,x,p){
  const show=r=>el('d2').textContent=r?info(r):'';show(R.find(r=>r.a>=65)||R[0]);
  el('c2').onpointerover=el('c2').onclick=e=>{const j=e.target.dataset.j;if(j)show(R[j])};
 }
-const CLE='plan-retraite-v1',champs=()=>[...F.map(v=>v[0]),...H.map(v=>v[0]),...P.map(v=>v[0]),...O.map(v=>v[0]),'pd','ord','nom','auto','autoA'].map(k=>document.getElementById(k));
+const CLE='plan-retraite-v1',champs=()=>[...F.map(v=>v[0]),...H.map(v=>v[0]),...P.map(v=>v[0]),...O.map(v=>v[0]),'pd','ord','remb','transf','nom','auto','autoA','zero'].map(k=>document.getElementById(k));
 try{const d=JSON.parse(localStorage.getItem(CLE))||{};for(const e of champs())if(e.id in d){if(e.type=='checkbox')e.checked=d[e.id];else e.value=d[e.id]}}catch(e){}
-document.getElementById('raz').onclick=()=>{try{localStorage.removeItem(CLE)}catch(e){}document.getElementById('pd').value='0';for(const[k,,v]of F.concat(H,P,O))document.getElementById(k).value=v;document.getElementById('ord').value='R';document.getElementById('nom').value='0';document.getElementById('auto').checked=true;document.getElementById('autoA').checked=false;draw()};
+document.getElementById('raz').onclick=()=>{try{localStorage.removeItem(CLE)}catch(e){}document.getElementById('pd').value='0';for(const[k,,v]of F.concat(H,P,O))document.getElementById(k).value=v;document.getElementById('ord').value='R';document.getElementById('remb').value='1';document.getElementById('transf').checked=false;document.getElementById('nom').value='0';document.getElementById('auto').checked=true;document.getElementById('autoA').checked=false;document.getElementById('zero').checked=true;draw()};
 document.querySelector('main').addEventListener('change',()=>{try{localStorage.setItem(CLE,JSON.stringify(Object.fromEntries(champs().map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]))))}catch(e){}document.getElementById('res').textContent='Calcul en cours…';setTimeout(draw,30)});document.getElementById('res').textContent='Calcul en cours…';setTimeout(draw,30);
 </script></body></html>
